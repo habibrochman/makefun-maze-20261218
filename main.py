@@ -66,14 +66,16 @@ def mono_dp(m, W, s, e, sr, sc, er, ec):
     # only rows/cols in the S-E rectangle can lie on a monotone path
     clo = sc if sc < ec else ec
     chi = (ec if sc < ec else sc) + 1
-    masks = [int(r[clo:chi].translate(TA)[::-1], 2) for r in rows]
+    rlo = sr if sr < er else er
+    rhi = (er if sr < er else sr) + 1
+    masks = [int(r[clo:chi].translate(TA)[::-1], 2) for r in rows[rlo:rhi]]
     sc -= clo; ec -= clo
     C = chi - clo
     dr = 1 if er > sr else -1
     dc = 1 if ec > sc else (-1 if ec < sc else 0)
     reach = 0; r = sr
     while True:
-        open_r = masks[r]
+        open_r = masks[r - rlo]
         x = ((1 << sc) if r == sr else reach) & open_r
         if dc > 0:
             if C > 800:
